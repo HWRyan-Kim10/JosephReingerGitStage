@@ -478,6 +478,56 @@ public class Git {
         }
     }
 
+    //4.2
+
+
+    public static String commit(String repoPath, String author, String message) throws IOException {
+        refresh(repoPath);
+    
+        recursiveBuildTree(repoPath);
+    
+        String rootTree = getRootTreeHash();
+        if (rootTree == null) {
+            throw new IOException("Cannot commit: no root tree hash found.");
+        }
+    
+        String headPath = repoPath + "/git/HEAD";
+        String parent = "";
+        if (new File(headPath).exists()) {
+            parent = Utils.readFile(headPath).trim();
+        }
+    
+
+        String date = getNowString();
+        String commitContent = "";
+        commitContent += "tree: " + rootTree + "\n";
+        commitContent += "parent: " + parent + "\n";
+        commitContent += "author: " + author + "\n";
+        commitContent += "date: " + date + "\n";
+        commitContent += "message: " + message;
+    
+        String commitHash = Utils.SHA1(commitContent);
+
+        String commitObjPath = repoPath + "/git/objects/" + commitHash;
+        File commitObj = new File(commitObjPath);
+        if (!commitObj.exists()) {
+            Utils.makeFile(commitObjPath, commitContent);
+        }
+    
+        Utils.deleteFile(headPath);
+        Utils.makeFile(headPath, commitHash);
+    
+        return commitHash;
+    }
+
+    private static String getNowString() {
+        long ms = System.currentTimeMillis();
+        java.util.Date d = new java.util.Date(ms);
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        return sdf.format(d);
+    }
+
+
 
 }
 
