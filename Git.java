@@ -301,9 +301,19 @@ public class Git {
     }
 
     public static boolean buildTree(String repoPath) throws IOException {
-        if (workingListAL.size() == 1) { // 
+        if (workingListAL == null || workingListAL.isEmpty()) {
             return false;
         }
+        if (workingListAL.size() == 1) {
+            String only = workingListAL.get(0);
+            if (only.startsWith("tree ") && only.length() >= 46) {
+                String pathPart = only.substring(46);
+                if (pathPart.equals("")) {
+                    return false;
+                }
+            }
+        }
+        
         if (maxRows().isEmpty()) {
             return false;
         }
